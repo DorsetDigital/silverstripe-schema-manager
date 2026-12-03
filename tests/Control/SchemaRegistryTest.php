@@ -7,6 +7,7 @@ use DorsetDigital\SchemaManager\Control\FAQPageHelper;
 use DorsetDigital\SchemaManager\Model\Schema\Schema;
 use DorsetDigital\SchemaManager\Model\Schema\FAQPageSchema;
 use SilverStripe\CMS\Model\SiteTree;
+use SilverStripe\Control\Controller;
 use SilverStripe\Dev\SapphireTest;
 
 class SchemaRegistryTest extends SapphireTest
@@ -167,20 +168,25 @@ class SchemaRegistryTest extends SapphireTest
         ]);
         $page->write();
 
-        SchemaRegistry::addBreadCrumbs($page);
+        foreach ([false, true] as $trailingSlash) {
+            Controller::config()->set('add_trailing_slash', $trailingSlash);
+            SchemaRegistry::flush();
+            SchemaRegistry::addBreadCrumbs($page);
 
-        $graph = SchemaRegistry::getGraph();
+            $graph = SchemaRegistry::getGraph();
 
-        $this->assertCount(1, $graph);
-        $this->assertSame('BreadcrumbList', $graph[0]['@type']);
-        $this->assertStringEndsWith('/about/team/#breadcrumb', $graph[0]['@id']);
-        $this->assertCount(2, $graph[0]['itemListElement']);
-        $this->assertSame(1, $graph[0]['itemListElement'][0]['position']);
-        $this->assertSame('About', $graph[0]['itemListElement'][0]['name']);
-        $this->assertSame('/about', rtrim(parse_url($graph[0]['itemListElement'][0]['item'], PHP_URL_PATH), '/'));
-        $this->assertSame(2, $graph[0]['itemListElement'][1]['position']);
-        $this->assertSame('Our team', $graph[0]['itemListElement'][1]['name']);
-        $this->assertSame('/about/team', rtrim(parse_url($graph[0]['itemListElement'][1]['item'], PHP_URL_PATH), '/'));
+            $this->assertCount(1, $graph);
+            $this->assertSame('BreadcrumbList', $graph[0]['@type']);
+            $suffix = $trailingSlash ? '/' : '';
+            $this->assertStringEndsWith('/about/team' . $suffix . '#breadcrumb', $graph[0]['@id']);
+            $this->assertCount(2, $graph[0]['itemListElement']);
+            $this->assertSame(1, $graph[0]['itemListElement'][0]['position']);
+            $this->assertSame('About', $graph[0]['itemListElement'][0]['name']);
+            $this->assertSame('/about' . $suffix, parse_url($graph[0]['itemListElement'][0]['item'], PHP_URL_PATH));
+            $this->assertSame(2, $graph[0]['itemListElement'][1]['position']);
+            $this->assertSame('Our team', $graph[0]['itemListElement'][1]['name']);
+            $this->assertSame('/about/team' . $suffix, parse_url($graph[0]['itemListElement'][1]['item'], PHP_URL_PATH));
+        }
     }
 
     public function testSingleBreadcrumbIsNotAdded(): void

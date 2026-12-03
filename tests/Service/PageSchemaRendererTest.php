@@ -8,6 +8,7 @@ use DorsetDigital\SchemaManager\Service\PageSchemaRenderer;
 use DorsetDigital\SchemaManager\Middleware\SchemaResponseMiddleware;
 use DorsetDigital\SchemaManager\Tests\Service\Fixture\PageSchemaContributionExtension;
 use SilverStripe\Control\Director;
+use SilverStripe\Control\Controller;
 use SilverStripe\Control\HTTPRequestBuilder;
 use SilverStripe\CMS\Model\SiteTree;
 use SilverStripe\Dev\SapphireTest;
@@ -224,36 +225,40 @@ class PageSchemaRendererTest extends SapphireTest
             $page->write();
             $page->publishSingle();
 
-            $graph = $this->decodePage($page)['@graph'];
-            $types = [];
-            foreach ($graph as $entity) {
-                $types[$entity['@type']] = $entity;
-            }
+            foreach ([false, true] as $trailingSlash) {
+                Controller::config()->set('add_trailing_slash', $trailingSlash);
+                $expectedURL = 'https://public.example.test/schema-public-url-test' . ($trailingSlash ? '/' : '');
+                $graph = $this->decodePage($page)['@graph'];
+                $types = [];
+                foreach ($graph as $entity) {
+                    $types[$entity['@type']] = $entity;
+                }
 
-            $this->assertSame('https://public.example.test/#organisation', $types['Organization']['@id']);
-            $this->assertSame('https://public.example.test/', $types['Organization']['url']);
-            $this->assertSame('https://public.example.test/#website', $types['WebSite']['@id']);
-            $this->assertSame('https://public.example.test/', $types['WebSite']['url']);
-            $this->assertSame(
-                'https://public.example.test/schema-public-url-test/#webpage',
-                $types['WebPage']['@id']
-            );
-            $this->assertSame(
-                'https://public.example.test/schema-public-url-test/',
-                $types['WebPage']['url']
-            );
-            $this->assertSame(
-                ['@id' => 'https://public.example.test/#website'],
-                $types['WebPage']['isPartOf']
-            );
-            $this->assertSame(
-                'https://public.example.test/schema-public-url-test/#breadcrumb',
-                SchemaIDs::breadcrumb($page)
-            );
-            $this->assertSame(
-                'https://external.example.test/external',
-                SchemaIDs::publicURL('https://external.example.test/external')
-            );
+                $this->assertSame('https://public.example.test/#organisation', $types['Organization']['@id']);
+                $this->assertSame('https://public.example.test/', $types['Organization']['url']);
+                $this->assertSame('https://public.example.test/#website', $types['WebSite']['@id']);
+                $this->assertSame('https://public.example.test/', $types['WebSite']['url']);
+                $this->assertSame(
+                    $expectedURL . '#webpage',
+                    $types['WebPage']['@id']
+                );
+                $this->assertSame(
+                    $expectedURL,
+                    $types['WebPage']['url']
+                );
+                $this->assertSame(
+                    ['@id' => 'https://public.example.test/#website'],
+                    $types['WebPage']['isPartOf']
+                );
+                $this->assertSame(
+                    $expectedURL . '#breadcrumb',
+                    SchemaIDs::breadcrumb($page)
+                );
+                $this->assertSame(
+                    'https://external.example.test/external',
+                    SchemaIDs::publicURL('https://external.example.test/external')
+                );
+            }
         } finally {
             if ($previous === false) {
                 putenv('SCHEMA_PUBLIC_URL');
