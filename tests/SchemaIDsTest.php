@@ -39,11 +39,13 @@ class SchemaIDsTest extends TestCase
         ];
     }
 
-    public function testPageURLNormalisationAndReferences(): void
+    public function testPageURLPreservationAndReferences(): void
     {
         $id = SchemaIDs::forPageURL('https://example.com/about', 'webpage');
-        $this->assertSame('https://example.com/about/#webpage', $id);
-        $this->assertSame($id, SchemaIDs::forPageURL('https://example.com/about/', '#webpage'));
+        $this->assertSame('https://example.com/about#webpage', $id);
+        $this->assertSame('https://example.com/about/#webpage', SchemaIDs::forPageURL('https://example.com/about/', '#webpage'));
+        $this->assertSame('https://example.com/#webpage', SchemaIDs::forPageURL('https://example.com/', 'webpage'));
+        $this->assertSame('https://example.com/about#breadcrumb', SchemaIDs::forPageURL('https://example.com/about', 'breadcrumb'));
         $this->assertSame(['@id' => $id], SchemaIDs::ref($id));
     }
 }

@@ -112,7 +112,7 @@ class SchemaControllerExtension extends Extension
     private function buildWebPage(SiteTree $page): WebPageSchema
     {
         $schema = WebPageSchema::create((string) $page->ID, $page->Title)
-            ->setURL(rtrim(SchemaIDs::publicURL($page->AbsoluteLink()), '/') . '/');
+            ->setURL(SchemaIDs::pageURL($page));
 
         if (SchemaManager::config()->get('automatic_website_schema')) {
             $schema->setIsPartOf(SchemaIDs::website());
@@ -134,7 +134,7 @@ class SchemaControllerExtension extends Extension
         $schema = BreadcrumbListSchema::create((string) $page->ID);
         foreach ($items as $item) {
             if ($item instanceof SiteTree) {
-                $schema->addItem($item->MenuTitle ?: $item->Title, SchemaIDs::publicURL($item->AbsoluteLink()));
+                $schema->addItem($item->MenuTitle ?: $item->Title, SchemaIDs::pageURL($item));
             }
         }
 

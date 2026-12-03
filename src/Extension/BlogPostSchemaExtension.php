@@ -13,7 +13,7 @@ class BlogPostSchemaExtension extends Extension
     public function updateSchemaManagerEntities(array &$entities): void
     {
         $post = $this->owner;
-        $url = rtrim(SchemaIDs::publicURL($post->AbsoluteLink()), '/') . '/';
+        $url = SchemaIDs::pageURL($post);
         $description = null;
 
         if ($post->hasField('Summary') && $post->Summary) {

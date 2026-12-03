@@ -115,7 +115,7 @@ class SchemaRegistry
                 '@type' => 'ListItem',
                 'position' => $position++,
                 'name' => $item->MenuTitle ?: $item->Title,
-                'item' => SchemaIDs::publicURL($item->AbsoluteLink()),
+                'item' => SchemaIDs::pageURL($item),
             ];
         }
 
@@ -123,7 +123,7 @@ class SchemaRegistry
             return;
         }
 
-        $id = rtrim(SchemaIDs::publicURL($page->AbsoluteLink()), '/') . '/#breadcrumb';
+        $id = SchemaIDs::breadcrumb($page);
 
         self::addEntity($id, [
             '@type' => 'BreadcrumbList',
@@ -152,7 +152,6 @@ class SchemaRegistry
                 continue;
             }
 
-            $pageURL = rtrim($pageURL, '/') . '/';
             $defaultID = SchemaIDs::forPageURL($pageURL, 'webpage');
             $mainEntities = [];
 

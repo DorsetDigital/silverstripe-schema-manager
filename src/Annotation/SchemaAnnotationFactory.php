@@ -25,7 +25,7 @@ class SchemaAnnotationFactory
 
         $schema = $handler->build($page, $values, $definition);
         if ($schema && !isset($schema->toArray()['mainEntityOfPage'])) {
-            $schema->setMainEntityOfPage(SchemaIDs::publicURL($page->AbsoluteLink()));
+            $schema->setMainEntityOfPage(SchemaIDs::pageURL($page));
         }
 
         return $schema;

@@ -63,9 +63,14 @@ final class SchemaIDs
         return self::forPageURL($page->AbsoluteLink(), 'breadcrumb');
     }
 
+    public static function pageURL(SiteTree $page): string
+    {
+        return self::publicURL($page->AbsoluteLink());
+    }
+
     public static function forPageURL(string $url, string $fragment): string
     {
-        return rtrim(self::publicURL($url), '/') . '/#' . ltrim($fragment, '#');
+        return self::publicURL($url) . '#' . ltrim($fragment, '#');
     }
 
     public static function ref(string $id): array

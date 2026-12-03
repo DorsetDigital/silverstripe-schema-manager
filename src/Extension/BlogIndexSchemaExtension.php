@@ -69,7 +69,7 @@ class BlogIndexSchemaExtension extends Extension
 
         foreach ($posts as $post) {
             $id = (int) ($post->ID ?? 0);
-            $url = SchemaIDs::publicURL($post->AbsoluteLink());
+            $url = SchemaIDs::pageURL($post);
 
             if ($id <= 0 || !is_string($url) || $url === '') {
                 continue;
