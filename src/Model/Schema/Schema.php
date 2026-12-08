@@ -22,7 +22,6 @@ abstract class Schema
 
     public function setMainEntityOfPage(string $pageURL): static
     {
-        $pageURL = rtrim($pageURL, '/') . '/';
         $webPageID = SchemaIDs::forPageURL($pageURL, 'webpage');
 
         if (($this->data['isPartOf']['@id'] ?? null) === $webPageID) {
@@ -36,14 +35,12 @@ abstract class Schema
 
     public function isMainEntityOfPage(string $pageURL): bool
     {
-        $pageURL = rtrim($pageURL, '/') . '/';
 
         return ($this->data['mainEntityOfPage']['@id'] ?? null) === SchemaIDs::forPageURL($pageURL, 'webpage');
     }
 
     public function setIsPartOfPage(string $pageURL): static
     {
-        $pageURL = rtrim($pageURL, '/') . '/';
         $webPageID = SchemaIDs::forPageURL($pageURL, 'webpage');
 
         if (($this->data['mainEntityOfPage']['@id'] ?? null) === $webPageID) {
